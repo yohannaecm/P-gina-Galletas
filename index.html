@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>encuesta MilKiss</title>
+    <style>
+        :root {
+            --primary-color: #d97736;
+            --primary-hover: #b85c1d;
+            --bg-color: #fdf8f3;
+            --card-bg: #ffffff;
+            --text-color: #4a3e3d;
+            --accent-color: #f4e3d3;
+            --header-red: #a82424;
+            --gold-accent: #d4af37;
+            --error-red: #d32f2f;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 80px 20px 40px 20px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            min-height: 100vh;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* --- MODAL DE SELECCIÓN DE MODO --- */
+        .device-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(74, 62, 61, 0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .device-modal {
+            background: var(--card-bg);
+            padding: 35px 30px;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            border: 2px solid var(--accent-color);
+        }
+
+        .device-modal h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            font-size: 1.8rem;
+        }
+
+        .device-modal p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 1em;
+        }
+
+        .device-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn-device {
+            flex: 1;
+            padding: 18px 10px;
+            border: 2px solid var(--accent-color);
+            background: #fafafa;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-color);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-device span {
+            font-size: 2rem;
+        }
+
+        .btn-device:hover {
+            border-color: var(--primary-color);
+            background: var(--accent-color);
+            transform: translateY(-3px);
+        }
+
+        /* --- VISTA MÓVIL FORZADA --- */
+        body.mobile-mode .container {
+            max-width: 400px !important;
+            padding: 20px !important;
+        }
+        body.mobile-mode .logo-img {
+            width: 120px !important;
+            height: 120px !important;
+        }
+        body.mobile-mode .header h1 {
+            font-size: 2.2em !important;
+        }
+
+        /* --- VISTA ESCRITORIO FORZADA --- */
+        body.desktop-mode .container {
+            max-width: 800px !important;
+            padding: 40px !important;
+        }
+
+        /* --- DECORACIONES DE FONDO --- */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(var(--accent-color) 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            opacity: 0.4;
+            z-index: -2;
+        }
+
+        .bg-shape-1 {
+            position: fixed;
+            bottom: -80px;
+            left: -80px;
+            width: 320px;
+            height: 320px;
+            background: rgba(217, 119, 54, 0.08);
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: -1;
+        }
+
+        .bg-shape-2 {
+            position: fixed;
+            top: 20%;
+            right: -100px;
+            width: 350px;
+            height: 350px;
+            background: rgba(244, 227, 211, 0.6);
+            border-radius: 50%;
+            filter: blur(50px);
+            z-index: -1;
+        }
+
+        .decoration-cookie {
+            position: fixed;
+            font-size: 2.2rem;
+            opacity: 0.25;
+            user-select: none;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .cookie-pos-1 { top: 120px; left: 5%; transform: rotate(-15deg); }
+        .cookie-pos-2 { top: 35%; left: 3%; transform: rotate(20deg); }
+        .cookie-pos-3 { top: 60%; left: 4%; transform: rotate(-10deg); }
+        .cookie-pos-4 { bottom: 8%; left: 6%; transform: rotate(25deg); }
+
+        .cookie-pos-5 { top: 180px; right: 5%; transform: rotate(15deg); }
+        .cookie-pos-6 { top: 40%; right: 3%; transform: rotate(-20deg); }
+        .cookie-pos-7 { top: 65%; right: 5%; transform: rotate(12deg); }
+        .cookie-pos-8 { bottom: 10%; right: 4%; transform: rotate(-25deg); }
+
+        /* --- BARRA Y LOGO INSTITUCIONAL SUPERIOR --- */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 18px;
+            background: var(--header-red);
+            border-bottom: 3px solid var(--gold-accent);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            z-index: 90;
+        }
+
+        .logo-institucion-top {
+            position: absolute;
+            top: 35px;
+            left: 25px;
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            z-index: 100;
+            filter: drop-shadow(0px 4px 12px rgba(0,0,0,0.15));
+            transition: transform 0.3s ease;
+        }
+
+        .logo-institucion-top:hover {
+            transform: scale(1.03);
+        }
+
+        /* --- TARJETA DEL FORMULARIO --- */
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(217, 119, 54, 0.08), 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid rgba(244, 227, 211, 0.8);
+            position: relative;
+            z-index: 10;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed var(--accent-color);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 3.2em;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+        }
+
+        .logo-img {
+            width: 180px;
+            height: 180px;
+            max-width: 180px;
+            max-height: 180px;
+            border-radius: 50%;
+            object-fit: contain;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .cookie-icon {
+            font-size: 0.9em;       
+            vertical-align: middle;
+        }
+
+        .header p {
+            margin: 10px 0 0 0;
+            line-height: 1.5;
+            color: #666;
+        }
+
+        /* --- ESTILOS DEL CONTADOR DE PARTICIPANTES --- */
+        .counter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+            border: 1px solid var(--primary-color);
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+        }
+
+        .question-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+
+        .input-email {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1em;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-email:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 5px rgba(217, 119, 54, 0.3);
+        }
+
+        .error-message {
+            display: none;
+            color: var(--error-red);
+            font-size: 0.9em;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            background: #fafafa;
+            padding: 12px 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        label:hover {
+            background: var(--accent-color);
+            border-color: var(--primary-color);
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            margin-right: 12px;
+            accent-color: var(--primary-color);
+            transform: scale(1.2);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #success-message {
+            display: none;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 20px;
+            border: 1px solid #c8e6c9;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 600px) {
+            body { padding-top: 100px; }
+            .logo-institucion-top { width: 100px; height: 100px; left: 10px; }
+            .decoration-cookie { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MODAL DE SELECCIÓN DE DISPOSITIVO -->
+    <div id="device-modal" class="device-modal-overlay">
+        <div class="device-modal">
+            <h2>¡Bienvenido a Milkiss! 🍪</h2>
+            <p>Por favor, selecciona desde qué dispositivo estás ingresando para adaptar la experiencia:</p>
+            <div class="device-buttons">
+                <button class="btn-device" onclick="selectDevice('desktop')">
+                    <span>💻</span>
+                    Computadora
+                </button>
+                <button class="btn-device" onclick="selectDevice('mobile')">
+                    <span>📱</span>
+                    Teléfono
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA Y LOGO INSTITUCIONAL -->
+    <div class="top-bar"></div>
+    <img src="foto-logo.jpeg" alt="Logo Institución" class="logo-institucion-top">
+
+    <!-- FORMAS Y DETALLES DE FONDO -->
+    <div class="bg-shape-1"></div>
+    <div class="bg-shape-2"></div>
+    
+    <span class="decoration-cookie cookie-pos-1">🍪</span>
+    <span class="decoration-cookie cookie-pos-2">✨</span>
+    <span class="decoration-cookie cookie-pos-3">🥛</span>
+    <span class="decoration-cookie cookie-pos-4">🍪</span>
+
+    <span class="decoration-cookie cookie-pos-5">🍪</span>
+    <span class="decoration-cookie cookie-pos-6">🍪</span>
+    <span class="decoration-cookie cookie-pos-7">✨</span>
+    <span class="decoration-cookie cookie-pos-8">☕</span>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="container">
+        <div class="header">
+            <div class="title-container">
+                <h1>¡MILKISS! <span class="cookie-icon">🍪</span></h1>
+                <img src="logo-galletajpg.png" alt="Logo Milkiss" class="logo-img">
+            </div>
+            
+            <!-- CONTADOR VISUAL GLOBAL -->
+            <div class="counter-badge">
+                👤 Respuestas completadas: <span id="response-count">0</span>
+            </div>
+
+            <p>¡Hola! En Milkiss queremos darte lo mejor. Tómate 2 minutos para responder esta breve encuesta y ayúdanos a mejorar nuestros sabores y servicio.</p>
+        </div>
+
+        <form id="milkiss-form">
+            <!-- Sección de Correo Electrónico obligatorio -->
+            <div class="question-block">
+                <div class="question-title">Correo Electrónico *</div>
+                <input type="email" id="email" name="email" class="input-email" placeholder="ejemplo@correo.com" required>
+                <div id="email-error" class="error-message">Debes ingresar un nuevo correo electronico para realizar la encuesta</div>
+            </div>
+
+            <!-- Pregunta 1 -->
+            <div class="question-block">
+                <div class="question-title">¿Con qué frecuencia consumes Galletas?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="frecuencia" value="Todos los días" required> Todos los días</label>
+                    <label><input type="radio" name="frecuencia" value="2 a 3 veces por semana"> 2 a 3 veces por semana</label>
+                    <label><input type="radio" name="frecuencia" value="Ocasionalmente"> Ocasionalmente (1 vez a la semana o menos)</label>
+                    <label><input type="radio" name="frecuencia" value="Casi nunca"> Casi nunca / Solo en ocasiones especiales</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 2 -->
+            <div class="question-block">
+                <div class="question-title">¿Qué estilo de Galleta prefieres?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="estilo" value="Suaves" required> Galletas suaves / Suavemente horneadas (Soft-baked)</label>
+                    <label><input type="radio" name="estilo" value="Crujientes"> Galletas crujientes (Tostadas)</label>
+                    <label><input type="radio" name="estilo" value="Rellenas"> Galletas rellenadas / Cremas, mermelada o chocolate fluido</label>
+                    <label><input type="radio" name="estilo" value="Decoradas"> Galletas decoradas / Con cobertura (Glaseado o Chocolate entero)</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 3 -->
+            <div class="question-block">
+                <div class="question-title">¿Cuáles son tus sabores base favoritos? (Puedes seleccionar más de uno)</div>
+                <div class="option-group">
+                    <label><input type="checkbox" name="sabores[]" value="Chocolate clásico"> Chocolate clásico (Chispas de chocolate)</label>
+                    <label><input type="checkbox" name="sabores[]" value="Vainilla"> Vainilla</label>
+                    <label><input type="checkbox" name="sabores[]" value="Avena"> Avena con miel o pasas</label>
+                    <label><input type="checkbox" name="sabores[]" value="Mantequilla de maní"> Mantequilla de maní / Frutos secos (Almendra, nuez)</label>
+                    <label><input type="checkbox" name="sabores[]" value="Red velvet"> Red velvet / Cocoa intenso</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 4 -->
+            <div class="question-block">
+                <div class="question-title">En cuanto al nivel de azúcar o dulzor, ¿cómo te gustan las galletas?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="dulzor" value="Muy dulces" required> Muy dulces y empalagosas</label>
+                    <label><input type="radio" name="dulzor" value="Equilibrado"> Con un dulzor equilibrado</label>
+                    <label><input type="radio" name="dulzor" value="Poco dulce"> Poco dulce / Con toques amargos (Ejm: Chocolate oscuro)</label>
+                    <label><input type="radio" name="dulzor" value="Salado"> Con un contraste salado (Ejm: Flor de sal, Caramelo salado)</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 5 -->
+            <div class="question-block">
+                <div class="question-title">¿Qué formato de galleta prefieres comprar?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="formato" value="Gigantes" required> Galletas gigantes</label>
+                    <label><input type="radio" name="formato" value="Medianas"> Galletas medianas</label>
+                    <label><input type="radio" name="formato" value="Mini"> Galletas pequeñas</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 6 -->
+            <div class="question-block">
+                <div class="question-title">¿Te interesaría comprar galletas con características especiales?</div>
+                <div class="option-group">
+                    <label><input type="checkbox" name="especiales[]" value="Veganas"> Veganas / Sin lácteos</label>
+                    <label><input type="checkbox" name="especiales[]" value="Sin gluten"> Sin gluten</label>
+                    <label><input type="checkbox" name="especiales[]" value="Keto"> Bajas en azúcar / Keto</label>
+                    <label><input type="checkbox" name="especiales[]" value="Proteicas"> Proteicas / Integrales</label>
+                    <label><input type="checkbox" name="especiales[]" value="Nocturnos"> Para antojos nocturnos</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 7 -->
+            <div class="question-block">
+                <div class="question-title">Al momento de elegir una galleta, ¿cuál es el factor más importante para ti?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="factor" value="Sabor" required> El sabor y la frescura</label>
+                    <label><input type="radio" name="factor" value="Ingredientes"> La calidad de los ingredientes</label>
+                    <label><input type="radio" name="factor" value="Precio"> El precio</label>
+                    <label><input type="radio" name="factor" value="Apariencia"> La apariencia / Presentación del producto</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 8 -->
+            <div class="question-block">
+                <div class="question-title">Si lanzáramos una línea de galletas con sabores artesanales o gourmet, ¿cuál probarías primero?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="gourmet" value="Caramelo salado" required> Caramelo salado con chispas de chocolate</label>
+                    <label><input type="radio" name="gourmet" value="Manzana canela"> Manzana con canela</label>
+                    <label><input type="radio" name="gourmet" value="Avena"> Avena</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 9 -->
+            <div class="question-block">
+                <div class="question-title">¿Cómo prefieres disfrutar tus galletas?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="como_disfruta" value="Horneadas" required> Recién horneadas y tibias (Con el relleno o chispas derretidas)</label>
+                    <label><input type="radio" name="como_disfruta" value="Ambiente"> A temperatura ambiente</label>
+                    <label><input type="radio" name="como_disfruta" value="Frias"> Frías / Refrigerador (Para una textura más firme)</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 10 -->
+            <div class="question-block">
+                <div class="question-title">¿Qué tipo de agregados o topping te gusta que tengan en la masa?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="toppings" value="Chispas" required> Trozos o chispas de chocolate (Blanco, con leche o amargo)</label>
+                    <label><input type="radio" name="toppings" value="Frutos secos"> Frutos secos (Nueces, almendra o maní)</label>
+                    <label><input type="radio" name="toppings" value="Cremosos"> Rellenos cremosos (Dulce de leche o crema de maní)</label>
+                    <label><input type="radio" name="toppings" value="Sencillos"> Sencillos, sin ningún agregado extra</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 11 -->
+            <div class="question-block">
+                <div class="question-title">¿En qué momento del día disfrutas más comer galletas?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="momento" value="Desayuno" required> En el desayuno</label>
+                    <label><input type="radio" name="momento" value="Snack"> Como snack / Merienda a media tarde</label>
+                    <label><input type="radio" name="momento" value="Postre"> Como postre después de la comida / cena</label>
+                    <label><input type="radio" name="momento" value="Antojos"> Para antojos nocturnos</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 12 -->
+            <div class="question-block">
+                <div class="question-title">¿Qué precios le favorecerían?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="precio" value="25" required> Lps.25</label>
+                    <label><input type="radio" name="precio" value="30"> Lps.30</label>
+                    <label><input type="radio" name="precio" value="35"> Lps.35</label>
+                </div>
+            </div>
+
+            <!-- Pregunta 13 -->
+            <div class="question-block">
+                <div class="question-title">¿En qué tipo de empaque o presentación te gustaría recibir las galletas?</div>
+                <div class="option-group">
+                    <label><input type="radio" name="empaque" value="Bolsa individual" required> Bolsa individual transparente / Biodegradable</label>
+                    <label><input type="radio" name="empaque" value="Caja de carton"> Caja de cartón personalizada (Para regalar o compartir)</label>
+                    <label><input type="radio" name="empaque" value="Frasco"> Frasco o envase reutilizable</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="btn-enviar">Enviar respuestas</button>
+        </form>
+
+        <div id="success-message">
+            Se registró tu respuesta 🍪
+        </div>
+    </div>
+
+    <script>
+        // URL de tu aplicación en Google Apps Script
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxD56DzPk9YR7m7RQrQbgLHLFSUUP1UR7GbYzTOgGLc5PF0qVPM_KSrfsQHGbpayH9/exec';
+
+        // Función para cambiar de modo según la elección del usuario
+        function selectDevice(type) {
+            const modal = document.getElementById('device-modal');
+            modal.style.display = 'none';
+
+            if (type === 'mobile') {
+                document.body.classList.add('mobile-mode');
+                document.body.classList.remove('desktop-mode');
+            } else {
+                document.body.classList.add('desktop-mode');
+                document.body.classList.remove('mobile-mode');
+            }
+        }
+
+        // Arreglo para guardar los correos ingresados en local (para evitar reenvíos locales)
+        let correosRegistrados = JSON.parse(localStorage.getItem('milkiss_emails')) || [];
+
+        // Función para obtener la cantidad total de respuestas desde Google Sheets
+        function fetchGlobalCounter() {
+            fetch(GOOGLE_SCRIPT_URL)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.count !== undefined) {
+                        document.getElementById('response-count').textContent = data.count;
+                    }
+                })
+                .catch(error => console.error('Error al consultar el contador:', error));
+        }
+
+        // Cargar contador global al abrir la página
+        fetchGlobalCounter();
+
+        const form = document.getElementById('milkiss-form');
+        const emailInput = document.getElementById('email');
+        const emailError = document.getElementById('email-error');
+        const btnSubmit = document.getElementById('btn-enviar');
+
+        emailInput.addEventListener('input', function() {
+            emailError.style.display = 'none';
+        });
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const emailValue = emailInput.value.trim().toLowerCase();
+
+            // Validación de correo repetido en este dispositivo
+            if (correosRegistrados.includes(emailValue)) {
+                emailError.style.display = 'block';
+                emailInput.focus();
+                return;
+            }
+
+            // Deshabilitar botón para evitar dobles envíos mientras carga
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = "Enviando...";
+
+            // Recopilar respuestas del formulario
+            const obtenerCheckboxes = (nombre) => {
+                return Array.from(document.querySelectorAll(`input[name="${nombre}"]:checked`)).map(cb => cb.value);
+            };
+
+            const obtenerRadio = (nombre) => {
+                return document.querySelector(`input[name="${nombre}"]:checked`)?.value || '';
+            };
+
+            const datosFormulario = {
+                email: emailValue,
+                frecuencia: obtenerRadio('frecuencia'),
+                estilo: obtenerRadio('estilo'),
+                sabores: obtenerCheckboxes('sabores[]'),
+                dulzor: obtenerRadio('dulzor'),
+                formato: obtenerRadio('formato'),
+                especiales: obtenerCheckboxes('especiales[]'),
+                factor: obtenerRadio('factor'),
+                gourmet: obtenerRadio('gourmet'),
+                como_disfruta: obtenerRadio('como_disfruta'),
+                toppings: obtenerRadio('toppings'),
+                momento: obtenerRadio('momento'),
+                precio: obtenerRadio('precio'),
+                empaque: obtenerRadio('empaque')
+            };
+
+            // Enviar datos a Google Sheets mediante Google Apps Script
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(datosFormulario)
+            })
+            .then(() => {
+                // Registrar correo localmente
+                correosRegistrados.push(emailValue);
+                localStorage.setItem('milkiss_emails', JSON.stringify(correosRegistrados));
+
+                // Incrementar contador visualmente +1 en tiempo real
+                const currentCount = parseInt(document.getElementById('response-count').textContent) || 0;
+                document.getElementById('response-count').textContent = currentCount + 1;
+
+                form.style.display = 'none';
+                document.getElementById('success-message').style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error al enviar:', error);
+                alert('Ocurrió un error al guardar la respuesta. Por favor intenta de nuevo.');
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = "Enviar respuestas";
+            });
+        });
+    </script>
+
+</body>
+</html>
